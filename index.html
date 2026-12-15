@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow Menorahs of Finland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #070b16;
+    --night-2: #0e1528;
+    --snow: #eef3fb;
+    --frost: #9fb3d4;
+    --flame: #ffb547;
+    --flame-glow: rgba(255, 181, 71, .35);
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--night); }
+  html { scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(ellipse at top, var(--night-2), var(--night) 60%) fixed;
+    color: var(--snow);
+    font-family: var(--sans);
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* falling snow */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  header, nav, main, footer { position: relative; z-index: 1; }
+
+  header {
+    min-height: 78vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 6rem 1.5rem 3rem;
+  }
+  .flames { display: flex; gap: .9rem; justify-content: center; margin-bottom: 2.2rem; align-items: flex-end; }
+  .flames span {
+    width: 8px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 50% 70%, #fff6d8, var(--flame) 55%, transparent 75%);
+    box-shadow: 0 0 18px 6px var(--flame-glow);
+    animation: flicker 2.4s ease-in-out infinite;
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  .flames span.shamash { height: 18px; margin-bottom: 10px; }
+  @keyframes flicker {
+    0%, 100% { transform: scaleY(1) translateY(0); }
+    40% { transform: scaleY(1.15) translateY(-1px); }
+    70% { transform: scaleY(.92); }
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 7vw, 5.4rem);
+    letter-spacing: .01em;
+    line-height: 1.05;
+  }
+  h1 em { color: var(--flame); font-style: italic; }
+  .lede {
+    margin: 1.4rem auto 0;
+    max-width: 34rem;
+    color: var(--frost);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  .hebrew { font-family: var(--serif); font-size: 1.6rem; color: var(--snow); margin-top: 1.6rem; direction: rtl; }
+
+  nav {
+    position: sticky; top: 0;
+    display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap;
+    padding: .9rem 1rem;
+    background: rgba(7, 11, 22, .72);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(159, 179, 212, .12);
+    z-index: 5;
+  }
+  nav a {
+    color: var(--frost); text-decoration: none;
+    font-size: .92rem; letter-spacing: .08em;
+    padding: .4rem .9rem; border-radius: 999px;
+    transition: color .2s, background .2s;
+  }
+  nav a:hover, nav a.active { color: var(--night); background: var(--snow); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+  section.year { padding-top: 4.5rem; }
+  .year-head {
+    display: flex; align-items: baseline; gap: 1.2rem;
+    margin-bottom: 1.8rem;
+  }
+  .year-head h2 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1;
+  }
+  .year-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(159,179,212,.4), transparent); }
+  .year-head .count { color: var(--frost); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .grid > figure:first-child { grid-column: span 2; grid-row: span 2; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .grid { grid-template-columns: 1fr; }
+    .grid > figure:first-child { grid-column: auto; grid-row: auto; }
+  }
+
+  figure {
+    position: relative; overflow: hidden; cursor: zoom-in;
+    border-radius: 6px;
+    background: var(--night-2);
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,.8);
+    opacity: 0; transform: translateY(24px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  figure.in { opacity: 1; transform: none; }
+  figure img, figure video {
+    display: block; width: 100%; height: 100%;
+    aspect-ratio: 16 / 9; object-fit: cover;
+    transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter .6s;
+  }
+  figure:hover img, figure:hover video { transform: scale(1.035); filter: brightness(1.08); }
+  figure::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(238,243,251,.08);
+    border-radius: inherit;
+  }
+  figcaption {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 2.4rem 1.1rem .9rem;
+    background: linear-gradient(transparent, rgba(7,11,22,.85));
+    font-size: .85rem; color: var(--frost); letter-spacing: .04em;
+    opacity: 0; transition: opacity .4s;
+  }
+  figure:hover figcaption { opacity: 1; }
+  .badge {
+    position: absolute; top: .8rem; left: .8rem; z-index: 1;
+    font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+    background: rgba(7,11,22,.6); color: var(--snow);
+    padding: .3rem .6rem; border-radius: 999px; backdrop-filter: blur(4px);
+  }
+
+  .empty { color: var(--frost); text-align: center; padding: 4rem 0; }
+
+  /* lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(3, 5, 11, .94);
+    display: grid; place-items: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .lightbox.open { opacity: 1; pointer-events: auto; }
+  .lightbox img, .lightbox video { max-width: 94vw; max-height: 86vh; border-radius: 4px; box-shadow: 0 0 80px rgba(255,181,71,.08); }
+  .lightbox .cap { position: absolute; bottom: 1.4rem; left: 0; right: 0; text-align: center; color: var(--frost); font-size: .9rem; }
+  .lightbox button {
+    position: absolute; background: none; border: 0; color: var(--snow);
+    font-size: 2.2rem; cursor: pointer; padding: 1rem; opacity: .7;
+  }
+  .lightbox button:hover { opacity: 1; }
+  .lb-close { top: .5rem; right: 1rem; }
+  .lb-prev { left: .5rem; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: .5rem; top: 50%; transform: translateY(-50%); }
+
+  footer { text-align: center; color: var(--frost); font-size: .8rem; padding: 2rem; opacity: .7; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #snow { display: none; }
+    .flames span, figure, figure img, figure video { animation: none; transition: none; }
+    figure { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<header>
+  <div>
+    <div class="flames" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span class="shamash"></span><span></span><span></span><span></span><span></span>
+    </div>
+    <h1>Menorahs of <em>Snow</em> &amp; Ice</h1>
+    <p class="lede">Every Hanukkah, in the dark Finnish winter, a menorah is shaped from snow and ice and lit against the forest. One for every year.</p>
+    <p class="hebrew">חג אורים שמח</p>
+  </div>
+</header>
+
+<nav id="years" aria-label="Years"></nav>
+
+<main id="gallery"></main>
+
+<footer>Finland · Hanukkah</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" aria-label="Close">&times;</button>
+  <button class="lb-prev" aria-label="Previous">&#8249;</button>
+  <img alt="">
+  <video controls playsinline loop hidden></video>
+  <button class="lb-next" aria-label="Next">&#8250;</button>
+  <div class="cap"></div>
+</div>
+
+<script src="resources/manifest.js"></script>
+<script>
+(() => {
+  const data = window.MENORAHS || {};
+  const years = Object.keys(data).sort((a, b) => b - a); // newest first
+  const nav = document.getElementById('years');
+  const gallery = document.getElementById('gallery');
+  const all = [];
+
+  const cap = p => [fmt(p.date), p.time].filter(Boolean).join(' · ');
+  const fmt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+
+  // header flames light up one by one, shamash first
+  document.querySelectorAll('.flames span').forEach((s, i) => {
+    const order = s.classList.contains('shamash') ? 0 : Math.abs(i - 4);
+    s.style.animationDelay = `-${Math.random() * 2}s`;
+    setTimeout(() => s.style.opacity = 1, order * 350);
+  });
+
+  if (!years.length) {
+    gallery.innerHTML = '<p class="empty">No photos yet. Add images to resources/&lt;year&gt;/ and run scripts/build_manifest.py.</p>';
+  }
+
+  for (const y of years) {
+    const a = document.createElement('a');
+    a.href = `#y${y}`; a.textContent = y;
+    nav.appendChild(a);
+
+    const photos = data[y];
+    const sec = document.createElement('section');
+    sec.className = 'year'; sec.id = `y${y}`;
+    const nPhotos = photos.filter(p => p.type !== 'video').length;
+    const nVideos = photos.length - nPhotos;
+    const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const count = [nPhotos && plural(nPhotos, 'photo'), nVideos && plural(nVideos, 'video')].filter(Boolean).join(' · ');
+    sec.innerHTML = `<div class="year-head"><h2>${y}</h2><div class="rule"></div><span class="count">${count}</span></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    photos.forEach((p, i) => {
+      const idx = all.push({ ...p, year: y }) - 1;
+      const fig = document.createElement('figure');
+      const media = p.type === 'video'
+        ? `<span class="badge">Video</span><video src="${p.src}" poster="${p.thumb}" muted loop playsinline autoplay preload="metadata" aria-label="Menorah video, ${y}"></video>`
+        : `<img src="${i === 0 ? p.src : p.thumb}" alt="Snow menorah, ${y}" loading="lazy">`;
+      fig.innerHTML = `${media}<figcaption>${cap(p) || y}</figcaption>`;
+      fig.addEventListener('click', () => openLb(idx));
+      grid.appendChild(fig);
+    });
+    sec.appendChild(grid);
+    gallery.appendChild(sec);
+  }
+
+  // reveal on scroll + active year in nav
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('figure').forEach(f => io.observe(f));
+
+  const navIo = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) nav.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.hash === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section.year').forEach(s => navIo.observe(s));
+
+  // lightbox
+  const lb = document.getElementById('lightbox');
+  const lbImg = lb.querySelector('img');
+  const lbCap = lb.querySelector('.cap');
+  const lbVid = lb.querySelector('video');
+  let cur = 0;
+  function show(i) {
+    cur = (i + all.length) % all.length;
+    const it = all[cur], vid = it.type === 'video';
+    lbImg.hidden = vid; lbVid.hidden = !vid;
+    if (vid) { lbImg.removeAttribute('src'); lbVid.src = it.src; lbVid.play(); }
+    else { lbVid.pause(); lbVid.removeAttribute('src'); lbImg.src = it.src; lbImg.alt = `Snow menorah, ${it.year}`; }
+    lbCap.textContent = `${it.year} · ${cur + 1} / ${all.length}` + (cap(it) ? ` · ${cap(it)}` : '');
+  }
+  function openLb(i) { show(i); lb.classList.add('open'); }
+  function closeLb() { lb.classList.remove('open'); lbVid.pause(); }
+  lb.querySelector('.lb-close').onclick = closeLb;
+  lb.querySelector('.lb-prev').onclick = e => { e.stopPropagation(); show(cur - 1); };
+  lb.querySelector('.lb-next').onclick = e => { e.stopPropagation(); show(cur + 1); };
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  const single = () => all.length < 2;
+  lb.querySelectorAll('.lb-prev, .lb-next').forEach(b => b.hidden = single());
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+
+  // falling snow
+  const c = document.getElementById('snow'), ctx = c.getContext('2d');
+  let flakes = [];
+  function resize() {
+    c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    flakes = Array.from({ length: Math.round(innerWidth / 9) }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: Math.random() * 1.8 + .4, s: Math.random() * .5 + .2, d: Math.random() * Math.PI * 2
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.fillStyle = 'rgba(238,243,251,.75)';
+    for (const f of flakes) {
+      f.d += .01; f.y += f.s; f.x += Math.sin(f.d) * .3;
+      if (f.y > innerHeight) { f.y = -4; f.x = Math.random() * innerWidth; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', resize); resize(); tick();
+})();
+</script>
+</body>
+</html>
