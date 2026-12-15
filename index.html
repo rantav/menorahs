@@ -163,6 +163,8 @@
     opacity: 0; pointer-events: none; transition: opacity .3s;
   }
   .lightbox.open { opacity: 1; pointer-events: auto; }
+  .lightbox img { width: min(94vw, calc(86vh * 16 / 9)); height: auto; object-fit: contain; }
+  .lightbox.loading img { filter: blur(2px); }
   .lightbox img, .lightbox video { max-width: 94vw; max-height: 86vh; border-radius: 4px; box-shadow: 0 0 80px rgba(255,181,71,.08); }
   .lightbox .cap { position: absolute; bottom: 1.4rem; left: 0; right: 0; text-align: center; color: var(--frost); font-size: .9rem; }
   .lightbox button {
@@ -285,8 +287,18 @@
     cur = (i + all.length) % all.length;
     const it = all[cur], vid = it.type === 'video';
     lbImg.hidden = vid; lbVid.hidden = !vid;
-    if (vid) { lbImg.removeAttribute('src'); lbVid.src = it.src; lbVid.play(); }
-    else { lbVid.pause(); lbVid.removeAttribute('src'); lbImg.src = it.src; lbImg.alt = `Snow menorah, ${it.year}`; }
+    if (vid) { lb.classList.remove('loading'); lbVid.src = it.src; lbVid.play().catch(() => {}); }
+    else {
+      lbVid.pause(); lbVid.removeAttribute('src');
+      lbImg.alt = `Snow menorah, ${it.year}`;
+      // show the already-loaded thumbnail at once, swap in the full size when it arrives
+      lbImg.src = it.thumb;
+      lb.classList.add('loading');
+      const want = cur, full = new Image();
+      full.onload = () => { if (cur === want) { lbImg.src = it.src; lb.classList.remove('loading'); } };
+      full.onerror = () => { if (cur === want) lb.classList.remove('loading'); };
+      full.src = it.src;
+    }
     lbCap.textContent = `${it.year} · ${cur + 1} / ${all.length}` + (cap(it) ? ` · ${cap(it)}` : '');
   }
   function openLb(i) { show(i); lb.classList.add('open'); }
