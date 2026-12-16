@@ -217,6 +217,12 @@
     line-height: 1;
   }
   .year-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(159,179,212,.4), transparent); }
+  .year-note {
+    margin: -.8rem 0 1.8rem; max-width: 46rem;
+    font-family: var(--serif); font-style: italic; font-size: 1.25rem; line-height: 1.5;
+    color: var(--frost);
+  }
+  html[lang="he"] .year-note { font-style: normal; font-size: 1.15rem; }
   [dir="rtl"] .year-head .rule { background: linear-gradient(270deg, rgba(159,179,212,.4), transparent); }
 
   .grid {
@@ -460,6 +466,11 @@
       viewer: 'Photo viewer', close: 'Close', prev: 'Previous', next: 'Next',
       locale: 'en-GB',
       empty: 'No photos yet.',
+      yearNotes: {
+        2026: 'An ice menorah this year, because the snow was not strong enough.',
+        2024: 'This year, stars were added to honor the Israeli citizens held captive by Hamas in Gaza.',
+        2019: 'A snow menorah, built with family.',
+      },
     },
     he: {
       title: 'חנוכיות השלג של פינלנד',
@@ -489,6 +500,11 @@
       viewer: 'מציג תמונות', close: 'סגירה', prev: 'הקודם', next: 'הבא',
       locale: 'he-IL',
       empty: 'אין עדיין תמונות.',
+      yearNotes: {
+        2026: 'השנה חנוכיית קרח, כי השלג לא היה חזק מספיק.',
+        2024: 'השנה נוספו כוכבים לכבוד האזרחים הישראלים שהוחזקו בשבי חמאס בעזה.',
+        2019: 'חנוכיית שלג, שנבנתה עם המשפחה.',
+      },
     },
   };
 
@@ -563,6 +579,12 @@
       const sec = document.createElement('section');
       sec.className = 'year'; sec.id = `y${y}`;
       sec.innerHTML = `<div class="year-head"><h2>${y}</h2><div class="rule"></div></div>`;
+      const note = t.yearNotes[y];
+      if (note) {
+        const p = document.createElement('p');
+        p.className = 'year-note'; p.textContent = note;
+        sec.appendChild(p);
+      }
       const grid = document.createElement('div');
       grid.className = 'grid';
       photos.forEach((p, i) => {
