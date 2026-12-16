@@ -9,6 +9,11 @@ A one-page gallery of Hanukkah menorahs built from snow and ice in Finland, grou
 - `resources/<year>/thumbs/` — grid thumbnails and video posters.
 - `resources/manifest.js` — generated list of photos. Do not edit by hand.
 - `scripts/build_manifest.py` — rebuilds the manifest.
+- `scripts/make_map.py` — draws the Finland → Israel map into `index.html` (between `<!-- MAP:START -->` and `<!-- MAP:END -->`) from Natural Earth 1:50m country outlines.
+
+## Languages
+
+The page has English and Hebrew (right to left). The switch is in the top bar; `?lang=he` or `?lang=en` in the URL also works. All text lives in the `I18N` object in `index.html`.
 
 ## Add photos
 
