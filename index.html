@@ -218,8 +218,6 @@
   }
   .year-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(159,179,212,.4), transparent); }
   [dir="rtl"] .year-head .rule { background: linear-gradient(270deg, rgba(159,179,212,.4), transparent); }
-  .year-head .count { color: var(--frost); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
-  html[lang="he"] .year-head .count { letter-spacing: 0; font-size: .95rem; }
 
   .grid {
     display: grid;
@@ -457,8 +455,6 @@
       keyritty: 'Lake Keyritty, Rautavaara',
       langBtn: 'עברית', langBtnLang: 'he',
       video: 'Video',
-      photos: n => n === 1 ? '1 photo' : `${n} photos`,
-      videos: n => n === 1 ? '1 video' : `${n} videos`,
       alt: y => `Teuvo's snow menorah, ${y}`,
       videoAlt: y => `Menorah video, ${y}`,
       viewer: 'Photo viewer', close: 'Close', prev: 'Previous', next: 'Next',
@@ -488,8 +484,6 @@
       keyritty: 'אגם קייריטי, ראוטווארה',
       langBtn: 'English', langBtnLang: 'en',
       video: 'סרטון',
-      photos: n => n === 1 ? 'תמונה אחת' : `${n} תמונות`,
-      videos: n => n === 1 ? 'סרטון אחד' : `${n} סרטונים`,
       alt: y => `חנוכיית השלג של טאובו, ${y}`,
       videoAlt: y => `סרטון החנוכייה, ${y}`,
       viewer: 'מציג תמונות', close: 'סגירה', prev: 'הקודם', next: 'הבא',
@@ -568,10 +562,7 @@
       const photos = data[y];
       const sec = document.createElement('section');
       sec.className = 'year'; sec.id = `y${y}`;
-      const nPhotos = photos.filter(p => p.type !== 'video').length;
-      const nVideos = photos.length - nPhotos;
-      const count = [nPhotos && t.photos(nPhotos), nVideos && t.videos(nVideos)].filter(Boolean).join(' · ');
-      sec.innerHTML = `<div class="year-head"><h2>${y}</h2><div class="rule"></div><span class="count">${count}</span></div>`;
+      sec.innerHTML = `<div class="year-head"><h2>${y}</h2><div class="rule"></div></div>`;
       const grid = document.createElement('div');
       grid.className = 'grid';
       photos.forEach((p, i) => {
