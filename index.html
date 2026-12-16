@@ -36,10 +36,64 @@
   /* falling snow */
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 
+  /* Rautavaara backdrop: dim, blue-tinted, slow crossfade; fades further once the gallery starts */
+  #backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: var(--bd, 1); }
+  #backdrop img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity 4s ease;
+    filter: grayscale(.55) brightness(.5) contrast(1.05) blur(1.5px);
+    transform: scale(1.06);
+    animation: drift 40s ease-in-out infinite alternate;
+  }
+  #backdrop img.on { opacity: .55; }
+  #backdrop::before { /* night-blue tint */
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: #10204a; mix-blend-mode: color; opacity: .75;
+  }
+  #backdrop::after { /* fade into the night at the bottom */
+    content: ""; position: absolute; inset: 0; z-index: 2;
+    background: radial-gradient(ellipse at 50% 30%, rgba(7,11,22,.35), rgba(7,11,22,.8) 75%),
+                linear-gradient(180deg, transparent 40%, var(--night));
+  }
+  @keyframes drift { from { transform: scale(1.06) translate(0, 0); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
+  .bd-caption {
+    position: absolute; bottom: 1.2rem; inset-inline-start: 1.5rem;
+    color: var(--frost); font-size: .75rem; letter-spacing: .06em; opacity: .55;
+    transition: opacity 1s;
+  }
+  .bd-caption.fade { opacity: 0; }
+
+  /* Lake Keyritty panorama */
+  .panorama { grid-column: 1 / -1; margin-top: 1rem; }
+  .panorama .pimg {
+    position: relative; isolation: isolate;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+    -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+            mask-composite: intersect;
+  }
+  .panorama .pimg::after { /* same night-blue tint as the backdrop */
+    content: ""; position: absolute; inset: 0;
+    background: #10204a; mix-blend-mode: color; opacity: .7;
+  }
+  .panorama img {
+    display: block; width: 100%; height: clamp(120px, 17vw, 210px); object-fit: cover;
+    filter: grayscale(.4) brightness(.42) contrast(1.15);
+  }
+  .panorama figcaption, .panorama .pcap { color: var(--frost); opacity: .6; font-size: .75rem; text-align: center; margin-top: .5rem; letter-spacing: .06em; }
+
+  /* credits */
+  .credits { margin-top: .8rem; }
+  .credits summary { cursor: pointer; list-style: none; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .credits summary::-webkit-details-marker { display: none; }
+  .credits ul { list-style: none; margin-top: .8rem; line-height: 1.9; }
+  .credits a { color: var(--frost); }
+
   header, nav, main, footer { position: relative; z-index: 1; }
 
   header {
     min-height: 78vh;
+    position: relative;
     display: grid;
     place-items: center;
     text-align: center;
@@ -244,12 +298,14 @@
 
   @media (prefers-reduced-motion: reduce) {
     #snow, .map .spark { display: none; }
+    #backdrop img { animation: none; transition: none; }
     .flames span, figure, figure img, figure video, .map .arc, .map .pulse { animation: none; transition: none; }
     figure { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
+<div id="backdrop" aria-hidden="true"></div>
 <canvas id="snow"></canvas>
 
 <header>
@@ -261,6 +317,7 @@
     <p class="lede" data-i18n="lede">Every Hanukkah, in the dark Finnish winter, Teuvo shapes a menorah from snow and ice and lights it against the forest. One for every year.</p>
     <p class="greeting" lang="he" dir="rtl">חג אורים שמח</p>
   </div>
+  <p class="bd-caption" id="bd-caption"></p>
 </header>
 
 <nav id="nav" aria-label="Sections">
@@ -280,7 +337,7 @@
       </dl>
       <p class="note" data-i18n="mapNote">The two maps are not to the same scale.</p>
     </div>
-    <div class="place-map">
+    <div class="place-map" style="min-width:0">
 <!-- MAP:START -->
 <svg class="map" viewBox="0 0 1000 700" role="img" aria-labelledby="map-title">
   <title id="map-title" data-i18n="mapTitle">Map: Rautavaara, Finland, linked by an arc of light to Jerusalem, Israel</title>
@@ -347,12 +404,22 @@
 </svg>
 <!-- MAP:END -->
     </div>
+    <div class="panorama">
+      <div class="pimg"><img src="resources/rautavaara/keyritty.jpg" alt="" loading="lazy"></div>
+      <p class="pcap" data-i18n="keyritty">Lake Keyritty, Rautavaara</p>
+    </div>
   </section>
 
   <div id="gallery"></div>
 </main>
 
-<footer data-i18n="footer">Rautavaara, Finland · Hanukkah</footer>
+<footer>
+  <p data-i18n="footer">Rautavaara, Finland · Hanukkah</p>
+  <details class="credits">
+    <summary data-i18n="creditsTitle">Photos of Rautavaara: Wikimedia Commons</summary>
+    <ul id="credits"></ul>
+  </details>
+</footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
   <button class="lb-close">&times;</button>
@@ -384,6 +451,10 @@
       mapTitle: 'Map: Rautavaara, Finland, linked by an arc of light to Jerusalem, Israel',
       finland: 'Finland', israel: 'Israel', jerusalem: 'Jerusalem',
       footer: 'Rautavaara, Finland · Hanukkah',
+      cropped: 'cropped',
+      bdPrefix: 'Background: ',
+      creditsTitle: 'Photos of Rautavaara: Wikimedia Commons',
+      keyritty: 'Lake Keyritty, Rautavaara',
       langBtn: 'עברית', langBtnLang: 'he',
       video: 'Video',
       photos: n => n === 1 ? '1 photo' : `${n} photos`,
@@ -411,6 +482,10 @@
       mapTitle: 'מפה: ראוטווארה שבפינלנד, מחוברת בקשת של אור לירושלים שבישראל',
       finland: 'פינלנד', israel: 'ישראל', jerusalem: 'ירושלים',
       footer: 'ראוטווארה, פינלנד · חנוכה',
+      cropped: 'חתוך',
+      bdPrefix: 'ברקע: ',
+      creditsTitle: 'תמונות של ראוטווארה: ויקישיתוף',
+      keyritty: 'אגם קייריטי, ראוטווארה',
       langBtn: 'English', langBtnLang: 'en',
       video: 'סרטון',
       photos: n => n === 1 ? 'תמונה אחת' : `${n} תמונות`,
@@ -422,6 +497,29 @@
       empty: 'אין עדיין תמונות.',
     },
   };
+
+  // Background photos of Rautavaara (Wikimedia Commons). Shown dim and tinted behind the page.
+  const LIC = {
+    'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
+    'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/',
+    'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  };
+  const BACKDROPS = [
+    { src: 'venajanhiekka.jpg', en: 'Venäjänhiekka beach, Tiilikkajärvi National Park', he: 'חוף ונייאנהייקה, הפארק הלאומי טיליקאיארווי',
+      author: 'Utsjoki', lic: 'Free use', page: 'https://commons.wikimedia.org/wiki/File:Tiilikkajarven_kansallispuisto_Venajanhiekka.jpg' },
+    { src: 'church2.jpg', en: 'Rautavaara church', he: 'הכנסייה של ראוטווארה',
+      author: 'Esa Piironen', lic: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Rautavaaran_kirkko002.jpg' },
+    { src: 'koseva.jpg', en: 'Koseva hut, Tiilikkajärvi National Park', he: 'בקתת קוסבה, הפארק הלאומי טיליקאיארווי',
+      author: 'aoiaio', lic: 'CC BY 3.0', page: 'https://commons.wikimedia.org/wiki/File:Koseva_hut,_Tiilikkajarvi_National_Park_-_panoramio.jpg' },
+    { src: 'air.jpg', en: 'Forests around Rautavaara, from the air', he: 'היערות סביב ראוטווארה, ממבט אווירי',
+      author: 'VirtuaaliAnu', lic: 'CC BY-SA 2.0', page: 'https://commons.wikimedia.org/wiki/File:Rautavaara_airfield_from_air.jpg', note: 'cropped' },
+    { src: 'savontie.jpg', en: 'Savontie, the village center', he: 'רחוב סבונטיה, מרכז הכפר',
+      author: 'Agony-fi', lic: 'Public domain', page: 'https://commons.wikimedia.org/wiki/File:Savontie_road_of_Rautavaara_Finland_(cropped).jpg' },
+    { src: 'moss.jpg', en: 'Boardwalk, Tiilikkajärvi National Park', he: 'שביל עץ, הפארק הלאומי טיליקאיארווי',
+      author: 'Utsjoki', lic: 'Public domain', page: 'https://commons.wikimedia.org/wiki/File:Tiilikkaj%C3%A4rvi_National_Park_Finland_Moss.jpg' },
+  ];
+  const PANORAMA = { en: 'Lake Keyritty, Rautavaara', he: 'אגם קייריטי, ראוטווארה',
+    author: 'Jormaarvonpoika', lic: 'Public domain', page: 'https://commons.wikimedia.org/wiki/File:WV_banner_Rautavaara_Lake_Keyritty.jpg' };
 
   const data = window.MENORAHS || {};
   const years = Object.keys(data).sort((a, b) => b - a); // newest first
@@ -515,7 +613,52 @@
     try { localStorage.setItem('lang', lang); } catch (e) {}
     const u = new URL(location); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
     render();
+    renderCredits();
+    bdCaption();
     if (lb.classList.contains('open')) show(cur);
+  }
+
+  // ---- Rautavaara backdrop ----
+  const bd = document.getElementById('backdrop');
+  const bdCap = document.getElementById('bd-caption');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let bdIdx = 0;
+  BACKDROPS.forEach((b, i) => {
+    const img = document.createElement('img');
+    img.alt = ''; img.decoding = 'async';
+    if (i === 0) { img.src = `resources/rautavaara/${b.src}`; img.onload = () => img.classList.add('on'); }
+    else img.dataset.src = `resources/rautavaara/${b.src}`;
+    bd.appendChild(img);
+  });
+  function bdCaption() { bdCap.textContent = t.bdPrefix + BACKDROPS[bdIdx][lang]; }
+  function bdNext() {
+    const imgs = bd.querySelectorAll('img');
+    const nextIdx = (bdIdx + 1) % imgs.length, next = imgs[nextIdx];
+    const go = () => {
+      imgs[bdIdx].classList.remove('on'); next.classList.add('on');
+      bdCap.classList.add('fade');
+      setTimeout(() => { bdIdx = nextIdx; bdCaption(); bdCap.classList.remove('fade'); }, 1000);
+    };
+    if (next.dataset.src) { next.onload = go; next.src = next.dataset.src; delete next.dataset.src; } else go();
+  }
+  if (!reduce) setInterval(() => { if (!document.hidden) bdNext(); }, 14000);
+  // strongest over the header, faint behind the gallery
+  function bdFade() {
+    const g = document.getElementById('gallery').offsetTop;
+    const k = Math.min(1, scrollY / Math.max(1, g - innerHeight * .3));
+    bd.style.setProperty('--bd', (1 - .7 * k).toFixed(3));
+  }
+  addEventListener('scroll', bdFade, { passive: true });
+  addEventListener('resize', bdFade);
+
+  function renderCredits() {
+    const ul = document.getElementById('credits');
+    const item = (b, name) => {
+      const plain = lang === 'he' ? ({ 'Public domain': 'נחלת הכלל', 'Free use': 'שימוש חופשי' }[b.lic] || b.lic) : b.lic;
+      const lic = LIC[b.lic] ? `<a href="${LIC[b.lic]}" rel="license noopener" target="_blank">${b.lic}</a>` : plain;
+      return `<li><a href="${b.page}" target="_blank" rel="noopener">${name}</a> — ${b.author} · ${lic}${b.note ? ` · ${t.cropped}` : ''}</li>`;
+    };
+    ul.innerHTML = [...BACKDROPS.map(b => item(b, b[lang])), item(PANORAMA, PANORAMA[lang])].join('');
   }
 
   langBtn.addEventListener('click', () => setLang(lang === 'he' ? 'en' : 'he'));
@@ -568,6 +711,7 @@
   setLang(q || saved || ((navigator.language || '').startsWith('he') ? 'he' : 'en'));
   if (all.length < 2) [lbPrev, lbNext].forEach(b => b.hidden = true);
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  bdFade();
 
   // falling snow
   const c = document.getElementById('snow'), ctx = c.getContext('2d');

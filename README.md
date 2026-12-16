@@ -9,6 +9,7 @@ A one-page gallery of Hanukkah menorahs built from snow and ice in Finland, grou
 - `resources/<year>/thumbs/` — grid thumbnails and video posters.
 - `resources/manifest.js` — generated list of photos. Do not edit by hand.
 - `scripts/build_manifest.py` — rebuilds the manifest.
+- `resources/rautavaara/` — photos of the village and nature, shown dim behind the page. They come from Wikimedia Commons; authors and licenses are listed in `BACKDROPS` in `index.html` and in the page footer.
 - `scripts/make_map.py` — draws the Finland → Israel map into `index.html` (between `<!-- MAP:START -->` and `<!-- MAP:END -->`) from Natural Earth 1:50m country outlines.
 
 ## Languages
