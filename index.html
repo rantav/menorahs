@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -163,6 +163,12 @@
   }
 
   main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+  /* the story */
+  .story-sec { padding-top: 4.5rem; max-width: 44rem; margin: 0 auto; }
+  .story-sec h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(2.2rem, 4.5vw, 3.2rem); line-height: 1.1; }
+  .story-body p { margin-top: 1.3rem; line-height: 1.85; font-size: 1.1rem; color: #d3ddef; }
+  .story-body p:first-child { margin-top: 1.6rem; }
 
   /* the place */
   .place-sec {
@@ -329,6 +335,12 @@
 </nav>
 
 <main>
+  <section id="story" class="story-sec">
+    <p class="eyebrow" data-i18n="storyEyebrow">The story</p>
+    <h2 data-i18n="storyTitle">How it began</h2>
+    <div class="story-body" data-i18n-html="storyHtml"></div>
+  </section>
+
   <section id="place" class="place-sec">
     <div class="place-text">
       <p class="eyebrow" data-i18n="placeEyebrow">The place</p>
@@ -443,6 +455,10 @@
       h1: 'Menorahs of <em>Snow</em> &amp; Ice',
       lede: 'Every Hanukkah, in the dark Finnish winter, Teuvo shapes a menorah from snow and ice and lights it against the forest. One for every year.',
       navLabel: 'Sections',
+      navStory: 'The story',
+      storyEyebrow: 'The story',
+      storyTitle: 'How it began',
+      storyHtml: '<p>It all started about ten years ago, when Ayelet asked Teuvo to make her a hanukkiah for Hanukkah. Living in the remote north of Finland, celebrating Hanukkah isn’t always easy, and she simply wanted something to make the festival feel a little more special.</p><p>She didn’t give him any instructions, imagining he might go into the forest, collect a few sticks and put something together. But my Teuvo had other ideas! Instead, he built her a huge hanukkiah out of snow.</p><p>And so a little tradition was born. Every year since, he’s created a new one, each a little different. Some made from snow, others from ice, wood or whatever the Finnish winter has to offer. What started as a simple request has become a very special annual tradition, bringing a little bit of Hanukkah magic to the forests of northern Finland.</p><p>But it’s grown into something much bigger than that. Every Hanukkah, for all eight nights, a new picture of the hanukkiah is shared each day. And now people from around the world, from Finland and the UK to Israel and beyond, look forward to seeing what he’s created next. It’s become a little tradition that people in the Jewish community wait for every year.</p>',
       navPlace: 'The place',
       placeEyebrow: 'The place',
       rautavaara: 'Rautavaara',
@@ -477,6 +493,10 @@
       h1: 'חנוכיות של <em>שלג</em> וקרח',
       lede: 'בכל חנוכה, בחורף הפיני החשוך, טאובו מעצב חנוכייה משלג ומקרח ומדליק אותה מול היער. אחת לכל שנה.',
       navLabel: 'חלקי העמוד',
+      navStory: 'הסיפור',
+      storyEyebrow: 'הסיפור',
+      storyTitle: 'איך הכול התחיל',
+      storyHtml: '<p>הכול התחיל לפני כעשר שנים, כשאיילת ביקשה מטאובו להכין לה חנוכייה לחנוכה. בצפון הנידח של פינלנד לא תמיד קל לחגוג חנוכה, והיא פשוט רצתה משהו שיהפוך את החג למיוחד קצת יותר.</p><p>היא לא נתנה לו שום הוראות. היא דמיינה שאולי ייצא ליער, יאסוף כמה מקלות ויחבר משהו. אבל לטאובו שלי היו רעיונות אחרים! במקום זה, הוא בנה לה חנוכייה ענקית משלג.</p><p>וכך נולדה מסורת קטנה. מאז, בכל שנה הוא יוצר חנוכייה חדשה, וכל אחת קצת שונה. חלקן משלג, אחרות מקרח, מעץ או ממה שהחורף הפיני מציע. מה שהתחיל כבקשה פשוטה הפך למסורת שנתית מיוחדת מאוד, שמביאה קצת מקסם של חנוכה ליערות של צפון פינלנד.</p><p>אבל זה גדל להרבה יותר מזה. בכל חנוכה, בכל שמונת הלילות, תמונה חדשה של החנוכייה משותפת בכל יום. והיום אנשים מכל העולם, מפינלנד ובריטניה ועד ישראל ומעבר לה, מחכים לראות מה הוא יצר הפעם. זו הפכה למסורת קטנה שאנשים בקהילה היהודית מחכים לה בכל שנה.</p>',
       navPlace: 'המקום',
       placeEyebrow: 'המקום',
       rautavaara: 'ראוטווארה',
@@ -537,8 +557,8 @@
   const gallery = document.getElementById('gallery');
   const langBtn = document.getElementById('lang');
   let all = [];
-  let lang = 'en';
-  let t = I18N.en;
+  let lang = 'he';
+  let t = I18N.he;
 
   const fmt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const cap = p => [fmt(p.date), p.time].filter(Boolean).join(' · ');
@@ -557,6 +577,7 @@
   const navIo = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) nav.querySelectorAll('a').forEach(a => a.classList.toggle('active', a.hash === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
+  navIo.observe(document.getElementById('story'));
   navIo.observe(document.getElementById('place'));
 
   function render() {
@@ -569,6 +590,7 @@
       a.href = href; a.textContent = text;
       nav.insertBefore(a, langBtn);
     };
+    link('#story', t.navStory);
     link('#place', t.navPlace);
 
     if (!years.length) gallery.innerHTML = `<p class="empty">${t.empty}</p>`;
@@ -718,10 +740,10 @@
     if (e.key === 'ArrowRight') show(cur + (rtl ? -1 : 1));
   });
 
-  // initial language: ?lang=, then the last choice, then the browser language
+  // initial language: ?lang=, then the last choice, then Hebrew
   const q = new URLSearchParams(location.search).get('lang');
   let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
-  setLang(q || saved || ((navigator.language || '').startsWith('he') ? 'he' : 'en'));
+  setLang(q || saved || 'he');
   if (all.length < 2) [lbPrev, lbNext].forEach(b => b.hidden = true);
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   bdFade();
